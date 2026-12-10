@@ -4,7 +4,7 @@
 
 ;; Author: Ryan.K
 ;; Version: 0.5.2
-;; Package-Requires: ((emacs "30.1") (lispm-ui "0.12.0"))
+;; Package-Requires: ((emacs "30.1") (lispm-sdk "0.15.0"))
 ;; Keywords: comm
 ;; URL: https://github.com/LispMachineLab/lispm-remote
 ;; SPDX-License-Identifier: AGPL-3.0-or-later

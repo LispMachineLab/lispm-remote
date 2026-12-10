@@ -342,9 +342,12 @@ impl Account {
     fn delegate(&self, ttl: Duration) -> Result<DelegateeKey, NodeError> {
         let ttl = u64::try_from(ttl.as_millis()).map_err(|_| NodeError::Lifetime)?;
         let mut builder = DelegationBuilder::new(self.did(), "secp256k1".to_owned()).set_ttl(ttl);
+        let proof = builder
+            .unsigned_proof()
+            .map_err(|error| NodeError::Rings(error.to_string()))?;
         let signature = self
             .0
-            .sign(&builder.unsigned_proof())
+            .sign(&proof)
             .map_err(|error| NodeError::Rings(error.to_string()))?;
         builder = builder.set_delegator_signature(signature.to_vec());
         builder

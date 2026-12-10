@@ -38,11 +38,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # lispm-ui (including lispm-prebuilt), which downloads the module.
+      # lispm-sdk (including lispm-ui and lispm-prebuilt), which downloads the module.
       - uses: actions/checkout@v7
         with:
-          repository: LispMachineLab/lispm-ui
-          path: .deps/lispm-ui
+          repository: LispMachineLab/lispm
+          path: .deps/lispm
+          sparse-checkout: sdk
       - uses: Swatinem/rust-cache@v2
       - uses: purcell/setup-emacs@v8.0
         with:
@@ -76,7 +77,7 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Test
-        run: sudo env "PATH=$PATH" E2E_ARTIFACTS="$PWD/e2e-artifacts" LISPM_UI="$PWD/.deps/lispm-ui" test/e2e/run.sh
+        run: sudo env "PATH=$PATH" E2E_ARTIFACTS="$PWD/e2e-artifacts" LISPM_SDK="$PWD/.deps/lispm/sdk" test/e2e/run.sh
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

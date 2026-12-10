@@ -27,9 +27,10 @@
 ;; its camera and a real network outage are the browser test's.
 ;;
 ;; The phone's commands act on LispM's agents.  With LispM checked out
-;; beside this repository (../lisp_machine, or the directory of its Lisp in
-;; $LISPM_LISP), they act on a real agent whose model is scripted;
-;; without it, on a stand-in for the few functions LispM Remote calls.
+;; beside this repository (../lispm/agent/lisp, ../lisp_machine/lisp, or
+;; the directory of its Lisp in $LISPM_LISP), they act on a real agent
+;; whose model is scripted; without it, on a stand-in for the few
+;; functions LispM Remote calls.
 
 ;;; Code:
 
@@ -39,12 +40,14 @@
 (require 'lispm-remote-node-test)
 
 (defconst lispm-remote-test--lispm-lisp
-  (let ((directory (or (getenv "LISPM_LISP")
-                       (expand-file-name "../../lisp_machine/lisp"
-                                         (file-name-directory
-                                          (or load-file-name buffer-file-name))))))
-    (and (file-readable-p (expand-file-name "lispm-runtime.el" directory))
-         (file-name-as-directory directory)))
+  (let* ((here (file-name-directory (or load-file-name buffer-file-name)))
+         (candidates (delq nil
+                           (list (getenv "LISPM_LISP")
+                                 (expand-file-name "../../lispm/agent/lisp" here)
+                                 (expand-file-name "../../lisp_machine/lisp" here)))))
+    (cl-loop for directory in candidates
+             when (file-readable-p (expand-file-name "lispm-runtime.el" directory))
+             return (file-name-as-directory directory)))
   "The directory of LispM's Lisp, when LispM is at hand.")
 
 ;; LispM's agents, without its interface; its directory is a scratch one
@@ -53,7 +56,11 @@
   (defvar lispm-directory (make-temp-file "lispm-remote-test-lispm" t))
   (let ((directory lispm-directory))
     (add-hook 'kill-emacs-hook (lambda () (delete-directory directory t))))
-  (add-to-list 'load-path lispm-remote-test--lispm-lisp)
+  (dolist (dir (list (expand-file-name "../../runtime/auth" lispm-remote-test--lispm-lisp)
+                     (expand-file-name "../../lispm-auth" lispm-remote-test--lispm-lisp)
+                     lispm-remote-test--lispm-lisp))
+    (when (file-directory-p dir)
+      (add-to-list 'load-path dir)))
   (require 'lispm-runtime)
   ;; Its conversations, as LispM Remote reads them; loaded now, so that
   ;; the variables it defines are special before the tests bind them.
@@ -269,11 +276,15 @@ owner.  Return the fingerprint the phone shows."
 (defvar lispm-remote-test--stand-in nil
   "The stand-in agent, when LispM is not at hand.")
 
-(defun lispm-remote-test--fake-api (_backend body _betas &rest callbacks)
+(defun lispm-remote-test--fake-api (_backend body &rest args)
   "Answer BODY with the next of `lispm-remote-test--responses', through
-CALLBACKS, as LispM's backends do."
-  (push body lispm-remote-test--requests)
-  (let ((response (pop lispm-remote-test--responses)))
+the keyword callbacks in ARGS, as LispM's backends do."
+  (let ((callbacks (if (keywordp (car args)) args (cdr args)))
+        (response (pop lispm-remote-test--responses))
+        (payload (if (and (fboundp 'lispm-api-envelope-p) (lispm-api-envelope-p body))
+                     (lispm-api-envelope-body body)
+                   body)))
+    (push payload lispm-remote-test--requests)
     (unless (eq response 'hang)
       (run-at-time 0.01 nil
                    (lambda ()
@@ -321,7 +332,9 @@ scripted."
          (lispm-remote-test--responses nil)
          (lispm-remote-test--requests nil)
          (lispm--idle-work (make-hash-table :test #'equal))
-         (process-environment (lispm--git-environment)))
+         (process-environment (if (fboundp 'lispm-git-environment)
+                                  (lispm-git-environment)
+                                (lispm--git-environment))))
     (make-directory lispm-remote-test--project t)
     (unwind-protect
         (progn
@@ -747,8 +760,8 @@ tester, bound as BINDINGS says: (PHONE)."
   ;; last moved addresses when the node had not said yet.  Neither is told to
   ;; pair again under a later Rings, nor while LispM Remote is off.
   (let ((noted (list '(:rings "0.37") '(:rings "0.37.0") '(:rings "0.38.0")
-                     '(:rings "1.0.0-pre.5") '(:rings "1.0.0-pre.6"))))
-    (dolist (running '(nil "0.37.0" "0.38.0" "0.39.1" "1.0.0-pre.5" "1.0.0-pre.6"))
+                     '(:rings "1.0.0-pre.5") '(:rings "1.0.0-pre.6") '(:rings "1.0.0-pre.17"))))
+    (dolist (running '(nil "0.37.0" "0.38.0" "0.39.1" "1.0.0-pre.5" "1.0.0-pre.6" "1.0.0-pre.17"))
       (let ((lispm-remote--rings running))
         (dolist (device noted)
           (should (lispm-remote--device-current-p device)))
