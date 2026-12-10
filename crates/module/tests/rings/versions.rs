@@ -228,7 +228,8 @@ fn offer_of_another_version(seed: &str) -> String {
     let secret = SecretKey::random();
     let account = Did::from(secret.address());
     let builder = DelegationBuilder::new(account.to_string(), "secp256k1".to_owned());
-    let signature = secret.sign(&builder.unsigned_proof()).unwrap();
+    let proof = builder.unsigned_proof().unwrap();
+    let signature = secret.sign(&proof).unwrap();
     let session = builder
         .set_delegator_signature(signature.to_vec())
         .build()
