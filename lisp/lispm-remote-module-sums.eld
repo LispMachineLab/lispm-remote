@@ -6,8 +6,8 @@
 ;; the one here is refused.  `lispm-prebuilt-batch-pin' writes it once
 ;; the workflow has published that release.
 
-(:version "bcdbac4405170a62"
- :modules (("aarch64-apple-darwin" . "dbc175cf531e06504549469798db3ccabc4bff14b8877b48c5233391a2188777")
-           ("aarch64-unknown-linux-gnu" . "f0c1f84a3927937e729c236a8c55e84a2b81755e0476909e84d0a23053d2e137")
-           ("x86_64-apple-darwin" . "1d2bf3e19679cd7b9f61ba93bb77c6099343c1c27e6d42c856200ad2ba9040da")
-           ("x86_64-unknown-linux-gnu" . "bb3b6ddb5e46eca8a001e3933522f5286b3ec236ffa9ed8681c120abb373f837")))
+(:version "a40147b531b2acb2"
+ :modules (("aarch64-apple-darwin" . "48ca8455e92dc90ea6315f8471983d89c1825fa1a4981c520563d4a2cd4a8a63")
+           ("aarch64-unknown-linux-gnu" . "e41ef6e9e30c1ce9e4bb86e0d1a81cf783f371b9bf033f2ddaf7594e1a07d3c6")
+           ("x86_64-apple-darwin" . "594fbbc5ea2d4c35303726b7ec99b5773c6168f19d853d1b46d08592705d0009")
+           ("x86_64-unknown-linux-gnu" . "f1e6641529498d866fac86f91af00faac55af9dc2d83e2b841008458245b76e1")))
