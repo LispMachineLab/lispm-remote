@@ -205,7 +205,7 @@ You never have to build the module. LispM Remote downloads the one published for
 matches the one pinned in `lisp/lispm-remote-module-sums.eld`. That file comes from the repository's
 signed history, not from the release, so a module changed after it was pinned is refused. It is
 downloaded in the background once LispM Remote opens, so turning it on need not wait.
-[lispm-prebuilt](https://github.com/LispMachineLab/lispm-prebuilt) does the downloading, in
+[lispm-ui](https://github.com/LispMachineLab/lispm-ui) (`lispm-prebuilt`) does the downloading, in
 [lispm-kernel](https://github.com/LispMachineLab/lispm-kernel) when it runs; LispM's App Store
 installs it with LispM Remote, and the Makefile finds a checkout of it beside this one
 (`LISPM_PREBUILT=../lispm-prebuilt`).
